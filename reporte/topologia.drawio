@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" agent="draw.io" version="32.7.4">
+  <diagram name="Topología del clúster ABC" id="topologia-cluster-abc">
+    <mxGraphModel dx="1000" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="910" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="host" value="&lt;b&gt;EQUIPO ANFITRIÓN (HOST)&lt;/b&gt; — MacBook Air · Apple M2 (8 núcleos, arm64) · 8 GB RAM · macOS 26.5&lt;br&gt;&lt;b&gt;Hipervisor:&lt;/b&gt; QEMU 11.1.3 (emulación x86 de 32 bits, TCG)" style="rounded=1;arcSize=2;dashed=1;dashPattern=8 4;whiteSpace=wrap;html=1;verticalAlign=top;align=right;spacingRight=16;spacingTop=6;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="10" y="115" width="890" height="765" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="internet" value="&lt;b&gt;&lt;font style=&quot;font-size: 15px&quot;&gt;Internet&lt;/font&gt;&lt;/b&gt;&lt;br&gt;por la conexión&lt;br&gt;Wi-Fi del host" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="115" y="0" width="230" height="105" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nat" value="&lt;b&gt;NAT de QEMU&lt;/b&gt; (red de usuario, 10.0.2.0/24)&lt;br&gt;Puerta de enlace y DHCP: 10.0.2.2&lt;br&gt;Reenvío de puerto: host 127.0.0.1:2222 → maestro :22 (SSH)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="172" width="380" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nota" value="Por la red interna viajan:&lt;br&gt;&lt;b&gt;PXE/DHCP · TFTP · NFS · SSH · MPI&lt;/b&gt;&lt;br&gt;El único servidor DHCP es el del maestro.&lt;br&gt;Cada nodo se une al switch por un enlace virtual&lt;br&gt;(socket TCP local 127.0.0.1:10001 y :10002)." style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="450" y="200" width="420" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="eth1" value="&lt;b&gt;Adaptador 2 — eth1&lt;/b&gt; (e1000) · &lt;b&gt;NAT&lt;/b&gt;&lt;br&gt;10.0.2.15/24 por DHCP · MAC 52:54:00:ab:c0:02" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="65" y="292" width="330" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="master" value="&lt;b&gt;&lt;font style=&quot;font-size: 15px&quot;&gt;NODO MAESTRO (front-end)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;hostname: &lt;b&gt;master&lt;/b&gt;&lt;br&gt;ABC GNU/Linux 1.0rev2 (Ubuntu 9.04, i386)&lt;br&gt;2 vCPU · 2048 MB RAM · disco de 20 GB (IDE)&lt;br&gt;Arranque: disco duro&lt;br&gt;&lt;br&gt;&lt;b&gt;Servicios que da al clúster por eth0:&lt;/b&gt;&lt;br&gt;DHCP + PXE (dhcpd3) · TFTP (in.tftpd)&lt;br&gt;NFS (/node/nfs/node y /home/master)&lt;br&gt;SSH (sshd) · LAM/MPI 7.1.2 · Ganglia" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="380" height="235" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="eth0" value="&lt;b&gt;Adaptador 1 — eth0&lt;/b&gt; (e1000)&lt;br&gt;&lt;b&gt;Red interna&lt;/b&gt;&lt;br&gt;192.168.0.1/24 (estática)&lt;br&gt;MAC 52:54:00:ab:c0:01" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="413" width="205" height="88" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="switch" value="&lt;b&gt;SWITCH VIRTUAL&lt;/b&gt;&lt;br&gt;Red interna del clúster&lt;br&gt;&lt;b&gt;192.168.0.0/24&lt;/b&gt;&lt;br&gt;(hub 0 de QEMU)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="690" y="410" width="180" height="94" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leyenda" value="&lt;b&gt;PROTOCOLOS, en el orden en que actúan&lt;/b&gt;&lt;br&gt;&lt;b&gt;1. PXE + DHCP&lt;/b&gt; (UDP 67/68): el nodo arranca por red; el maestro le da una IP (rango 192.168.0.2–254) y el archivo pxelinux.0.&lt;br&gt;&lt;b&gt;2. TFTP&lt;/b&gt; (UDP 69): el nodo descarga pxelinux.0, el kernel y el initrd.&lt;br&gt;&lt;b&gt;3. NFS&lt;/b&gt; (puerto 2049): el nodo monta su sistema raíz 192.168.0.1:/node/nfs/node y /home/master.&lt;br&gt;&lt;b&gt;4. SSH&lt;/b&gt; (TCP 22): el maestro entra a los nodos sin contraseña.&lt;br&gt;&lt;b&gt;5. MPI&lt;/b&gt; (LAM/MPI 7.1.2): lamboot y mpirun reparten los procesos entre master, node4 y node6." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=11;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="625" width="295" height="235" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nodo1" value="&lt;b&gt;&lt;font style=&quot;font-size: 15px&quot;&gt;NODO DE CÓMPUTO 1&lt;/font&gt;&lt;/b&gt;&lt;br&gt;hostname: &lt;b&gt;node4&lt;/b&gt;&lt;br&gt;1 vCPU · 1024 MB RAM · &lt;b&gt;sin disco&lt;/b&gt;&lt;br&gt;Arranque: &lt;b&gt;red (PXE)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Adaptador 1 — eth0&lt;/b&gt; (e1000)&lt;br&gt;Red interna&lt;br&gt;&lt;b&gt;192.168.0.4/24&lt;/b&gt; por DHCP del maestro&lt;br&gt;MAC 52:54:00:ab:c0:11&lt;br&gt;Sistema raíz montado por NFS" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="355" y="625" width="250" height="235" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nodo2" value="&lt;b&gt;&lt;font style=&quot;font-size: 15px&quot;&gt;NODO DE CÓMPUTO 2&lt;/font&gt;&lt;/b&gt;&lt;br&gt;hostname: &lt;b&gt;node6&lt;/b&gt;&lt;br&gt;1 vCPU · 1024 MB RAM · &lt;b&gt;sin disco&lt;/b&gt;&lt;br&gt;Arranque: &lt;b&gt;red (PXE)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Adaptador 1 — eth0&lt;/b&gt; (e1000)&lt;br&gt;Red interna&lt;br&gt;&lt;b&gt;192.168.0.6/24&lt;/b&gt; por DHCP del maestro&lt;br&gt;MAC 52:54:00:ab:c0:12&lt;br&gt;Sistema raíz montado por NFS" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="620" y="625" width="250" height="235" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e-internet" value="" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="internet" target="nat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-nat" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="nat" target="eth1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-sw" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#d79b00;" edge="1" parent="1" source="eth0" target="switch">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-n1" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#d79b00;edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="switch" target="nodo1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-n2" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#d79b00;edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="switch" target="nodo2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

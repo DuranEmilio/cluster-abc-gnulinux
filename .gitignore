@@ -1,0 +1,15 @@
+# Pesan 1.3 GB y 4.6 GB; el README dice cómo obtenerlos
+iso/
+vm/
+# Sockets y logs de QEMU
+run/
+# Guía rápida de ABC: es del proyecto ABC, se enlaza desde el README
+docs/
+# Datos personales: nombres y números de control (.env), el PDF que los lleva
+# y las capturas de Terminal que muestran el usuario del equipo anfitrión
+.env
+*.pdf
+reporte/.reporte-armado.html
+capturas/26-*
+capturas/27-*
+.DS_Store

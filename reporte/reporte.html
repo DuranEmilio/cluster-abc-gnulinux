@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad 4.3 · Clúster virtualizado con ABC GNU/Linux</title>
+<!-- Fuente del reporte. El PDF se genera con ./generar.sh (inserta el código fuente e imprime con Chrome). -->
+<style>
+  @page {
+    size: Letter;
+    margin: 2.1cm 2cm 2cm 2cm;
+    @top-left { content: "Actividad 4.3 · Clúster virtualizado con ABC GNU/Linux"; font: 8pt "Helvetica Neue", Arial, sans-serif; color: #666; }
+    @top-right { content: "{{ENCABEZADO}}"; font: 8pt "Helvetica Neue", Arial, sans-serif; color: #666; }
+    @bottom-center { content: counter(page); font: 9pt "Helvetica Neue", Arial, sans-serif; color: #444; }
+  }
+  @page :first { @top-left { content: none } @top-right { content: none } @bottom-center { content: none } }
+
+  body { font: 10.5pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; }
+  p { margin: 0 0 8px; text-align: justify; hyphens: auto; }
+  h1 { font-size: 16pt; color: #1b3a6b; border-bottom: 2px solid #1b3a6b; padding-bottom: 3px; margin: 22px 0 10px; break-after: avoid; }
+  h1.nueva { break-before: page; margin-top: 0; }
+  h2 { font-size: 12.5pt; color: #1b3a6b; margin: 16px 0 6px; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+  ul, ol { margin: 0 0 8px; padding-left: 22px; }
+  ol.junto { break-inside: avoid; }
+  li { margin-bottom: 3px; }
+  code { font: 0.9em Menlo, Monaco, monospace; background: #eef0f4; padding: 0 2px; border-radius: 2px; overflow-wrap: anywhere; hyphens: none; }
+  pre { font: 8pt/1.38 Menlo, Monaco, monospace; background: #f6f7f9; border: 1px solid #ccd3df; border-left: 3px solid #1b3a6b;
+        padding: 8px 10px; margin: 6px 0 12px; white-space: pre-wrap; word-break: break-word; }
+  pre.corto { break-inside: avoid; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 9.2pt; line-height: 1.35; margin: 6px 0 14px; }
+  th, td { border: 1px solid #a9b4c6; padding: 4px 7px; vertical-align: top; text-align: left; }
+  th { background: #e6edf7; }
+  tr { break-inside: avoid; }
+  table { break-inside: avoid; }
+  table.larga { break-inside: auto; }
+  td.c, th.c { text-align: center; }
+
+  figure { margin: 10px 0 14px; break-inside: avoid; counter-increment: fig; }
+  figure img { display: block; margin: 0 auto; max-width: 100%; border: 1px solid #8a8a8a; }
+  figure img.sin { border: 0; }
+  figcaption { font-size: 8.7pt; line-height: 1.3; color: #333; margin-top: 4px; }
+  figcaption::before { content: "Figura " counter(fig) ". "; font-weight: 700; }
+  /* Recorte: las capturas de la terminal del maestro solo tienen texto arriba; se muestra esa parte. */
+  img.rec { width: 92%; object-fit: cover; object-position: top; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; break-inside: avoid; }
+  .par figure { margin: 0 0 12px; }
+  .trio { display: flex; gap: 6px; align-items: center; }
+  .redacto { font-style: italic; color: #444; font-size: 9.5pt; }
+  .nota { background: #fff8e1; border: 1px solid #e0c36a; padding: 6px 10px; font-size: 9.5pt; margin: 8px 0 12px; break-inside: avoid; }
+
+  /* Portada */
+  .portada { height: 23.4cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; break-after: page; }
+  .portada p { text-align: center; margin: 0; }
+  .inst { font-size: 15pt; font-weight: 700; letter-spacing: .5px; color: #1b3a6b; }
+  .inst2 { font-size: 13pt; font-weight: 700; margin-top: 4px !important; }
+  .depto { font-size: 11pt; margin-top: 4px !important; color: #333; }
+  .titulo { border-top: 3px solid #1b3a6b; border-bottom: 3px solid #1b3a6b; padding: 18px 10px; }
+  .titulo .act { font-size: 11.5pt; letter-spacing: 1px; text-transform: uppercase; color: #444; }
+  .titulo .nom { font-size: 22pt; font-weight: 700; line-height: 1.2; color: #1b3a6b; margin: 8px 0 !important; }
+  .titulo .tipo { font-size: 12pt; }
+  .datos { width: 78%; margin: 0 auto; font-size: 10.5pt; }
+  .datos th { width: 34%; }
+  .integrantes { margin-bottom: 10px; }
+  .integrantes th:first-child { width: 66%; }
+  .integrantes td:last-child, .integrantes th:last-child { text-align: center; }
+  .host { font-size: 9.2pt; }
+  .host caption { font-weight: 700; font-size: 10.5pt; text-align: left; padding-bottom: 4px; color: #1b3a6b; }
+  .host th { width: 26%; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PORTADA ============================== -->
+<section class="portada">
+  <div>
+    <p class="inst">TECNOLÓGICO NACIONAL DE MÉXICO</p>
+    <p class="inst2">Instituto Tecnológico de Colima</p>
+    <p class="depto">Departamento de Sistemas y Computación · Ingeniería en Sistemas Computacionales</p>
+  </div>
+
+  <div class="titulo">
+    <p class="act">Arquitectura de Computadoras (SCD-1003) · Tema 4: Procesamiento Paralelo</p>
+    <p class="nom">Despliegue de un Clúster Virtualizado con ABC GNU/Linux</p>
+    <p class="tipo">Actividad 4.3 · Práctica de Laboratorio · <b>Reporte Técnico de Práctica</b></p>
+  </div>
+
+  <div>
+  <table class="datos integrantes">
+    <tr><th>Integrantes del equipo</th><th>No. de control</th></tr>
+    <tr><td>{{INTEGRANTE_1}}</td><td>{{CONTROL_1}}</td></tr>
+    <tr><td>{{INTEGRANTE_2}}</td><td>{{CONTROL_2}}</td></tr>
+    <tr><td>{{INTEGRANTE_3}}</td><td>{{CONTROL_3}}</td></tr>
+    <tr><td>{{INTEGRANTE_4}}</td><td>{{CONTROL_4}}</td></tr>
+  </table>
+  <table class="datos">
+    <tr><th>Carrera y semestre</th><td>Ing. en Sistemas Computacionales · 5.º semestre</td></tr>
+    <tr><th>Docente</th><td>{{DOCENTE}}</td></tr>
+    <tr><th>Lugar y fecha</th><td>Villa de Álvarez, Col., a 1 de diciembre de 2026</td></tr>
+  </table>
+  </div>
+
+  <table class="host">
+    <caption>Especificaciones del equipo anfitrión (Host)</caption>
+    <tr><th>Equipo</th><td>MacBook Air de 15 pulgadas (identificador Mac14,15)</td></tr>
+    <tr><th>Procesador</th><td>Apple M2, 8 núcleos (4 de rendimiento y 4 de eficiencia), arquitectura ARM de 64 bits (arm64)</td></tr>
+    <tr><th>Memoria RAM</th><td>8 GB</td></tr>
+    <tr><th>Almacenamiento</th><td>SSD de 494 GB</td></tr>
+    <tr><th>Sistema operativo</th><td>macOS 26.5</td></tr>
+    <tr><th>Hipervisor</th><td>QEMU 11.1.3 (<code>qemu-system-i386</code>), emulando por software un PC x86 de 32 bits (TCG, sin KVM)</td></tr>
+    <tr><th>Máquinas virtuales</th><td>3: un nodo maestro (2 vCPU, 2 GB de RAM, disco de 20 GB) y dos nodos de cómputo sin disco (1 vCPU y 1 GB de RAM cada uno)</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 1. INTRODUCCIÓN ============================== -->
+<h1 style="margin-top:0">1. Introducción</h1>
+<p>En esta práctica construimos un clúster tipo Beowulf virtualizado con <b>ABC GNU/Linux</b> (<i>Automated Beowulf Cluster</i>), una distribución basada en Ubuntu 9.04 que convierte un equipo en nodo maestro (<i>front-end</i>) y arranca por red a los demás como nodos de cómputo sin disco. El clúster tiene tres máquinas virtuales: un <b>nodo maestro</b> con ABC instalado en su disco y <b>dos nodos de cómputo</b> que arrancan por PXE y montan su sistema por NFS desde el maestro. Sobre él compilamos y ejecutamos un programa en C con MPI que calcula π repartiendo el trabajo entre los tres equipos.</p>
+<p><b>Competencia específica:</b> implementa, configura y valida un entorno de procesamiento paralelo virtualizado mediante un clúster tipo Beowulf, gestionando el aprovisionamiento de nodos por red y la ejecución distribuida de procesos con MPI.</p>
+
+<table>
+  <tr><th style="width:52%">Lo que pide la práctica</th><th>Dónde está en este reporte</th></tr>
+  <tr><td>Portada con datos institucionales y especificaciones del Host</td><td>Portada</td></tr>
+  <tr><td>Diagrama de topología virtual (MVs, adaptadores, IP y protocolos)</td><td>Sección 2</td></tr>
+  <tr><td>Adaptadores de red y orden de arranque en el hipervisor</td><td>Sección 3.1</td></tr>
+  <tr><td>Instalación y configuración de red del nodo maestro</td><td>Secciones 3.2 y 3.3</td></tr>
+  <tr><td>Arranque PXE de los nodos</td><td>Sección 3.4</td></tr>
+  <tr><td>Comando de monitoreo con los nodos activos</td><td>Sección 3.5</td></tr>
+  <tr><td>Prueba de cómputo paralelo: código, <code>mpicc</code>, <code>mpirun</code> y resultados</td><td>Sección 4</td></tr>
+  <tr><td>Bitácora de problemas (al menos 2) y conclusión</td><td>Secciones 5 y 6</td></tr>
+</table>
+
+<p><b>Resultado en una línea:</b> los tres equipos quedaron activos (<code>master</code>, <code>node4</code> y <code>node6</code>) y el cálculo de π con 60 millones de intervalos bajó de 19.88 s con un proceso a 7.37 s con tres procesos repartidos en los tres equipos, es decir, 2.7 veces más rápido.</p>
+
+<!-- ============================== 2. ARQUITECTURA ============================== -->
+<h1>2. Arquitectura virtual y topología de red</h1>
+
+<h2>2.1 Hipervisor</h2>
+<p>El enunciado permite VirtualBox, VMware Workstation o KVM/QEMU. El equipo anfitrión es la Mac de un integrante del equipo, con procesador Apple M2, que es ARM: ahí VirtualBox y VMware Fusion solo ejecutan sistemas invitados ARM, y ABC GNU/Linux solo existe para x86 de 32 bits. Por eso usamos <b>QEMU</b> con <code>qemu-system-i386</code>, que <b>emula</b> el procesador x86 por software (modo TCG). No hay KVM porque es exclusivo de Linux, y la aceleración de macOS solo sirve cuando el invitado tiene la misma arquitectura que el host. La consecuencia es que las máquinas son más lentas que con virtualización real, pero el clúster funciona igual.</p>
+
+<h2>2.2 Máquinas virtuales</h2>
+<table>
+  <tr><th style="width:19%"></th><th>Nodo maestro</th><th>Nodo de cómputo 1</th><th>Nodo de cómputo 2</th></tr>
+  <tr><th>VM / hostname</th><td>ABC master / <code>master</code></td><td>ABC nodo1 / <code>node4</code></td><td>ABC nodo2 / <code>node6</code></td></tr>
+  <tr><th>vCPU y RAM</th><td>2 vCPU · 2048 MB</td><td>1 vCPU · 1024 MB</td><td>1 vCPU · 1024 MB</td></tr>
+  <tr><th>Disco</th><td>20 GB (IDE, archivo qcow2)</td><td>Sin disco</td><td>Sin disco</td></tr>
+  <tr><th>Arranque</th><td>Disco duro (CD solo para instalar)</td><td>Red (PXE)</td><td>Red (PXE)</td></tr>
+  <tr><th>Adaptador 1</th><td><b>Red interna</b> · eth0<br>192.168.0.1/24 fija<br>MAC 52:54:00:ab:c0:01</td><td><b>Red interna</b> · eth0<br>192.168.0.4/24 por DHCP<br>MAC 52:54:00:ab:c0:11</td><td><b>Red interna</b> · eth0<br>192.168.0.6/24 por DHCP<br>MAC 52:54:00:ab:c0:12</td></tr>
+  <tr><th>Adaptador 2</th><td><b>NAT</b> · eth1<br>10.0.2.15/24 por DHCP<br>MAC 52:54:00:ab:c0:02</td><td>No tiene</td><td>No tiene</td></tr>
+  <tr><th>Sistema</th><td>ABC GNU/Linux 1.0rev2 instalado en el disco</td><td colspan="2">El mismo ABC, sin instalar: kernel por TFTP y sistema raíz por NFS desde el maestro</td></tr>
+</table>
+
+<div class="nota"><b>Dos diferencias con el ejemplo del enunciado, las dos impuestas por ABC.</b> (1) ABC siempre usa la primera tarjeta (<code>eth0</code>) para el clúster y la segunda (<code>eth1</code>) para Internet, así que en el maestro el Adaptador 1 es la red interna y el Adaptador 2 es NAT, al revés del ejemplo. (2) La red interna es 192.168.0.0/24 con el maestro en 192.168.0.1, porque es la que ABC trae fija en su DHCP, en sus carpetas compartidas por NFS y en sus scripts; el 192.168.100.1 del enunciado era solo un ejemplo.</div>
+
+<h2>2.3 Protocolos del clúster</h2>
+<table>
+  <tr><th style="width:15%">Protocolo</th><th style="width:21%">Servicio en el maestro</th><th>Para qué sirve en el clúster</th><th style="width:15%">Evidencia</th></tr>
+  <tr><td><b>PXE + DHCP</b><br>UDP 67/68</td><td><code>dhcpd3</code> en eth0, rango 192.168.0.2–254</td><td>El nodo arranca por su tarjeta de red y pide dirección; el maestro le da una IP y le dice qué archivo de arranque bajar (<code>pxelinux.0</code>) y de dónde montar su sistema (<code>/node/nfs/node</code>).</td><td>Figuras de 3.3 y 3.4</td></tr>
+  <tr><td><b>TFTP</b><br>UDP 69</td><td><code>in.tftpd</code>, carpeta <code>/tftpboot</code></td><td>El nodo descarga <code>pxelinux.0</code>, el kernel <code>vmlinuz-2.6.27-17-generic</code> y el <code>initrd</code>.</td><td>Figuras de 3.4</td></tr>
+  <tr><td><b>NFS</b><br>puerto 2049</td><td><code>nfsd</code>; comparte <code>/node/nfs/node</code> y <code>/home/master</code></td><td>Los nodos no tienen disco: su sistema raíz completo es la carpeta <code>/node/nfs/node</code> del maestro. <code>/home/master</code> también es compartida, por eso el ejecutable MPI existe en los tres equipos sin copiarlo.</td><td>Figuras de 3.3 y 3.4</td></tr>
+  <tr><td><b>SSH</b><br>TCP 22</td><td><code>sshd</code>; llaves ya instaladas por ABC</td><td>El maestro entra a los nodos sin contraseña. Así es como <code>lamboot</code> arranca el demonio de MPI en cada nodo.</td><td>Figuras de 3.5</td></tr>
+  <tr><td><b>MPI</b></td><td>LAM/MPI 7.1.2 (<code>lamd</code>, <code>mpicc</code>, <code>mpirun</code>)</td><td>Paso de mensajes entre los procesos del programa paralelo, uno por equipo.</td><td>Sección 4</td></tr>
+  <tr><td>Monitoreo</td><td>Ganglia (<code>gmond</code>, <code>gmetad</code>)</td><td>Cada equipo reporta su carga y el maestro la muestra en una página web.</td><td>Figura de 3.5</td></tr>
+</table>
+
+<h2>2.4 Diagrama de topología virtual</h2>
+<figure>
+  <img class="sin" src="topologia.png" style="width:96%" alt="Diagrama de topología del clúster">
+  <figcaption>Topología virtual del clúster: máquinas virtuales, adaptadores de red, direcciones IP y protocolos. Diagrama en formato Draw.io (archivo editable: <code>reporte/topologia.drawio</code>).</figcaption>
+</figure>
+
+<!-- ============================== 3. DESARROLLO ============================== -->
+<h1 class="nueva">3. Desarrollo y evidencia paso a paso</h1>
+
+<h2>3.1 Configuración del hipervisor: adaptadores de red y orden de arranque</h2>
+<p>QEMU no tiene una ventana de configuración como VirtualBox: cada máquina virtual es un proceso, y su hardware se define con las opciones con que se lanza. Para arrancar siempre igual reunimos esas opciones en un script (<code>cluster.sh</code>). Estos son los comandos, sin las opciones del monitor de QEMU:</p>
+
+<pre class="corto"># Disco del maestro: 20 GB en formato qcow2 (el archivo solo ocupa lo que se va usando)
+qemu-img create -f qcow2 vm/master.qcow2 20G
+
+# NODO MAESTRO: 2 vCPU, 2048 MB de RAM, disco IDE de 20 GB y dos tarjetas de red
+#   Para instalar:  -boot d -cdrom iso/ABC_GNULinux_1.0rev2_x86.iso   (arranca del CD)
+#   Uso normal:     -boot c                                           (arranca del disco)
+qemu-system-i386 -M pc -accel tcg -rtc base=utc -vga std -usb -device usb-tablet \
+  -name "ABC master" -m 2048 -smp 2 -boot c \
+  -drive file=vm/master.qcow2,if=ide,media=disk \
+  -netdev hubport,id=lan,hubid=0 \
+  -device e1000,netdev=lan,mac=52:54:00:ab:c0:01 \
+  -netdev socket,id=s1,listen=127.0.0.1:10001 -netdev hubport,id=hp1,hubid=0,netdev=s1 \
+  -netdev socket,id=s2,listen=127.0.0.1:10002 -netdev hubport,id=hp2,hubid=0,netdev=s2 \
+  -netdev user,id=wan,hostfwd=tcp:127.0.0.1:2222-:22 \
+  -device e1000,netdev=wan,mac=52:54:00:ab:c0:02
+
+# NODO DE CÓMPUTO N (N = 1 o 2): 1 vCPU, 1024 MB de RAM, sin disco, arranque por red
+qemu-system-i386 -M pc -accel tcg -rtc base=utc -vga std -usb -device usb-tablet \
+  -name "ABC nodoN" -m 1024 -boot n \
+  -netdev socket,id=lan,connect=127.0.0.1:1000N \
+  -device e1000,netdev=lan,mac=52:54:00:ab:c0:1N</pre>
+
+<table>
+  <tr><th style="width:21%">Ajuste</th><th>Nodo maestro</th><th>Nodos de cómputo</th></tr>
+  <tr><td><b>Orden de arranque</b></td><td><code>-boot d</code> (CD) durante la instalación; después <code>-boot c</code> (disco duro)</td><td><code>-boot n</code>: arranque por red (PXE). Además no tienen disco del que arrancar.</td></tr>
+  <tr><td><b>Adaptador 1</b><br>Red interna</td><td>Tarjeta e1000 conectada al concentrador virtual <code>hub 0</code> (<code>-netdev hubport,id=lan</code>)</td><td>Tarjeta e1000 unida a ese mismo concentrador por un socket TCP local (<code>connect=127.0.0.1:10001</code> y <code>:10002</code>)</td></tr>
+  <tr><td><b>Adaptador 2</b><br>NAT</td><td>Tarjeta e1000 en la red de usuario de QEMU (<code>-netdev user</code>): sale a Internet por NAT. El puerto 2222 del host se reenvía al 22 del maestro para entrar por SSH.</td><td>No tienen: solo ven la red interna.</td></tr>
+  <tr><td><b>Procesador y memoria</b></td><td><code>-smp 2 -m 2048</code></td><td>1 vCPU (valor por defecto) y <code>-m 1024</code></td></tr>
+  <tr><td><b>Disco</b></td><td><code>-drive file=vm/master.qcow2,if=ide</code></td><td>Ninguno</td></tr>
+</table>
+
+<p>La <b>red interna</b> es un concentrador virtual que vive dentro del proceso QEMU del maestro. La tarjeta <code>eth0</code> del maestro está conectada a él, y el maestro deja abiertos dos puertos TCP locales (10001 y 10002) para que cada nodo conecte ahí su tarjeta. Es una red aislada, el equivalente a la «Red interna» de VirtualBox: en ella no hay ningún otro servidor DHCP, así que el único que les contesta a los nodos es el del maestro.</p>
+
+<figure>
+  <img src="../capturas/26-hipervisor-qemu-maestro.png" style="width:74%" alt="Configuración de la VM maestro en QEMU">
+  <figcaption>Terminal del host (usuario, equipo y fecha en la primera línea) con la VM del maestro en ejecución. Se ven el orden de arranque (<code>-boot c</code>), la memoria y los procesadores, el disco y las dos tarjetas. El monitor de QEMU (<code>info network</code>) confirma el concentrador <code>hub 0</code> con la tarjeta de la red interna y los dos nodos ya conectados, y la segunda tarjeta en la red NAT 10.0.2.0.</figcaption>
+</figure>
+
+<figure>
+  <div class="trio">
+    <img class="sin" src="../capturas/28-ventana-qemu-master.png" style="width:46%" alt="Ventana de QEMU del maestro">
+    <img class="sin" src="../capturas/28-ventana-qemu-nodo1.png" style="width:27%" alt="Ventana de QEMU del nodo 1">
+    <img class="sin" src="../capturas/28-ventana-qemu-nodo2.png" style="width:27%" alt="Ventana de QEMU del nodo 2">
+  </div>
+  <figcaption>Las tres máquinas virtuales encendidas a la vez en el host, cada una en su ventana de QEMU: el maestro con su escritorio y los dos nodos en su consola de inicio de sesión.</figcaption>
+</figure>
+
+<figure>
+  <img src="../capturas/27-hipervisor-qemu-nodos.png" style="width:74%" alt="Configuración de las VM de los nodos en QEMU">
+  <figcaption>Terminal del host con las dos VM de los nodos de cómputo. Cada una arranca por red (<code>-boot n</code>), tiene 1024 MB y una sola tarjeta conectada a la red interna. <code>info block</code> muestra que no hay disco duro: solo una unidad de CD y una de disquete vacías.</figcaption>
+</figure>
+
+<h2>3.2 Instalación del nodo maestro con ABC GNU/Linux</h2>
+<p>Usamos la imagen <code>ABC_GNULinux_1.0rev2_x86.iso</code> (la razón está en la bitácora, incidencia 2). Arrancamos la VM del maestro desde el CD y, en el menú de ABC, escribimos <code>install</code> para instalarlo en el disco duro en lugar de usarlo en modo <i>live</i>. Desde ese primer arranque ABC ya levanta los servicios del clúster.</p>
+
+<div class="par">
+  <figure>
+    <img src="../capturas/01-menu-arranque-ABC.png" alt="Menú de arranque de ABC">
+    <figcaption>Menú de arranque de la ISO de ABC GNU/Linux. Con <code>install</code> se instala en el disco.</figcaption>
+  </figure>
+  <figure>
+    <img src="../capturas/02-servicios-del-cluster-al-arrancar.png" alt="Servicios al arrancar">
+    <figcaption>Durante el arranque se inician solos los servicios del clúster: bind9, sshd, Ganglia (gmond y gmetad), NFS y tftpd.</figcaption>
+  </figure>
+</div>
+
+<p>El instalador es el de Ubuntu 9.04 y tiene siete pasos. Lo importante está en el paso 5: la guía de ABC pide que el usuario, la contraseña y el nombre del equipo sean <code>master</code>, porque los scripts del clúster y las carpetas compartidas lo dan por hecho.</p>
+
+<div class="par">
+  <figure><img src="../capturas/03-instalador-paso1-idioma.png" alt="Paso 1"><figcaption>Paso 1 de 7: idioma de la instalación (Español).</figcaption></figure>
+  <figure><img src="../capturas/04-instalador-paso2-zona-horaria.png" alt="Paso 2"><figcaption>Paso 2 de 7: zona horaria (América, Ciudad de México).</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/05-instalador-paso3-teclado.png" alt="Paso 3"><figcaption>Paso 3 de 7: distribución del teclado (Latin American).</figcaption></figure>
+  <figure><img src="../capturas/06-instalador-paso4-disco.png" alt="Paso 4"><figcaption>Paso 4 de 7: «Utilizar todo el disco». Es el disco virtual IDE de 20 GB (el instalador lo muestra como 21.5 GB QEMU HARDDISK).</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/07-instalador-paso5-usuario-master.png" alt="Paso 5"><figcaption>Paso 5 de 7: usuario <code>master</code>, contraseña <code>master</code> y nombre del equipo <code>master</code>.</figcaption></figure>
+  <figure><img src="../capturas/08-instalador-paso7-resumen.png" alt="Paso 7"><figcaption>Paso 7 de 7: resumen antes de instalar (idioma, teclado, usuario <code>master</code> y zona America/Mexico_City).</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/09-instalando-el-sistema.png" alt="Instalando"><figcaption>Instalación en curso: formateo de las particiones y copia del sistema al disco.</figcaption></figure>
+  <figure><img src="../capturas/10-instalacion-completa.png" alt="Instalación completa"><figcaption>Instalación completa; pide reiniciar.</figcaption></figure>
+</div>
+
+<p>Al terminar apagamos la VM y la volvimos a lanzar con <code>-boot c</code> para que arrancara de su disco. El escritorio del maestro trae los accesos «Cluster Monitor» (Ganglia), «Terminal» y «autolamboot».</p>
+<figure>
+  <img src="../capturas/11-escritorio-maestro-instalado.png" style="width:72%" alt="Escritorio del maestro">
+  <figcaption>Escritorio del nodo maestro ya instalado en su disco. Arriba a la derecha se ven la fecha y el usuario <code>master</code>.</figcaption>
+</figure>
+
+<h2>3.3 Configuración de red y servicios del nodo maestro</h2>
+<p>ABC deja la red lista sin tocar archivos: la primera tarjeta (<code>eth0</code>) queda con la IP fija 192.168.0.1 para el clúster y la segunda (<code>eth1</code>) pide dirección por DHCP, que aquí le da la red NAT de QEMU. Lo comprobamos con <code>hostname</code>, <code>date</code>, <code>ifconfig</code> y <code>route -n</code>:</p>
+<figure>
+  <img class="rec" style="aspect-ratio:1280/318" src="../capturas/16-maestro-red-eth0-eth1.png" alt="Red del maestro">
+  <figcaption>Red del maestro. <code>eth0</code> = 192.168.0.1 (red interna, MAC …c0:01) y <code>eth1</code> = 10.0.2.15 (NAT, MAC …c0:02). La ruta por defecto sale por <code>eth1</code> hacia 10.0.2.2 y la red 192.168.0.0 queda en <code>eth0</code>.</figcaption>
+</figure>
+
+<p>Después revisamos que estuvieran corriendo los servicios que necesitan los nodos, qué carpetas comparte el maestro por NFS y qué quedó registrado en el sistema cuando los nodos arrancaron:</p>
+<figure>
+  <img class="rec" style="aspect-ratio:1280/420" src="../capturas/17-maestro-servicios-dhcp-tftp-nfs-ssh.png" alt="Servicios del maestro">
+  <figcaption>Servicios activos en el maestro: <code>dhcpd3</code>, <code>in.tftpd</code>, <code>nfsd</code>, <code>sshd</code>, <code>named</code> y Ganglia. Abajo, las carpetas compartidas por NFS (<code>/home/master</code> y <code>/node/nfs/node</code>) y el registro del sistema: el DHCP entrega 192.168.0.6 a la MAC del nodo 2 (<code>DHCPACK</code>) y los nodos montan sus carpetas por NFS (<code>mount request</code>).</figcaption>
+</figure>
+
+<h2>3.4 Arranque PXE de los nodos de cómputo</h2>
+<p>Con el maestro encendido lanzamos los dos nodos. No tienen disco, así que todo lo que cargan viene del maestro. El arranque pasa por cuatro etapas, y en las capturas la columna izquierda es el nodo 1 y la derecha el nodo 2:</p>
+<ol class="junto">
+  <li><b>Arranque por red.</b> El BIOS de la VM no encuentra disco y arranca desde la ROM de la tarjeta de red (<code>Booting from ROM</code>). El firmware iPXE muestra la MAC de la tarjeta y pide dirección por DHCP.</li>
+  <li><b>DHCP y TFTP.</b> El maestro le da una IP y el nombre del archivo de arranque. PXELINUX baja por TFTP su configuración, el kernel <code>vmlinuz-2.6.27-17-generic</code> y el <code>initrd</code>.</li>
+  <li><b>Sistema raíz por NFS.</b> El kernel ya cargado vuelve a pedir dirección (<code>IP-Config</code>) y recibe, además de su IP definitiva, el servidor y la ruta de su sistema raíz: <code>192.168.0.1:/node/nfs/node</code>. Lo monta por NFS y sigue el arranque normal de Linux.</li>
+  <li><b>Nodo listo.</b> Aparece el inicio de sesión de «Automated Beowulf Cluster» con el nombre del nodo.</li>
+</ol>
+
+<div class="par">
+  <figure><img src="../capturas/24-nodo1-arranque-por-red-iPXE.png" alt="Nodo 1 iPXE"><figcaption>Nodo 1, etapa 1: arranque desde la ROM de red; MAC 52:54:00:ab:c0:11.</figcaption></figure>
+  <figure><img src="../capturas/25-nodo2-arranque-por-red-iPXE.png" alt="Nodo 2 iPXE"><figcaption>Nodo 2, etapa 1: arranque desde la ROM de red; MAC 52:54:00:ab:c0:12.</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/12-nodo1-PXE-dhcp-tftp.png" alt="Nodo 1 PXELINUX"><figcaption>Nodo 1, etapa 2: PXELINUX con la IP que le dio el maestro, descargando kernel e initrd por TFTP.</figcaption></figure>
+  <figure><img src="../capturas/14-nodo2-PXE-dhcp-tftp.png" alt="Nodo 2 PXELINUX"><figcaption>Nodo 2, etapa 2: IP 192.168.0.5 entregada por 192.168.0.1; descarga de <code>vmlinuz</code> e <code>initrd</code>.</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/13-nodo1-PXE-ipconfig-nfs.png" alt="Nodo 1 IP-Config"><figcaption>Nodo 1, etapa 3: <code>IP-Config</code> con su dirección definitiva y el sistema raíz por NFS.</figcaption></figure>
+  <figure><img src="../capturas/15-nodo2-PXE-ipconfig-nfs.png" alt="Nodo 2 IP-Config"><figcaption>Nodo 2, etapa 3: dirección 192.168.0.6, servidor 192.168.0.1 y <code>rootpath /node/nfs/node</code>.</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="../capturas/22-consola-nodo1-node4.png" alt="Nodo 1 listo"><figcaption>Nodo 1, etapa 4: listo, con el nombre <code>node4</code>.</figcaption></figure>
+  <figure><img src="../capturas/23-consola-nodo2-node6.png" alt="Nodo 2 listo"><figcaption>Nodo 2, etapa 4: listo, con el nombre <code>node6</code>.</figcaption></figure>
+</div>
+
+<p>Cada nodo recibe dos direcciones seguidas: una mientras corre el firmware PXE (192.168.0.3 y .5) y otra cuando el kernel de Linux vuelve a pedirla (192.168.0.4 y .6), porque el servidor DHCP los trata como clientes distintos. La definitiva es la segunda, y de su último número sale el nombre de cada nodo: <code>node4</code> y <code>node6</code> (bitácora, incidencia 5).</p>
+
+<h2>3.5 Verificación y monitoreo: nodos activos</h2>
+<p>Al terminar de arrancar, cada nodo anota su IP en el archivo <code>clusterhosts</code> de la carpeta del usuario <code>master</code>, que es compartida. Con esa lista comprobamos primero que el maestro entra a los nodos por SSH sin pedir contraseña:</p>
+<figure>
+  <img class="rec" style="aspect-ratio:1280/318" src="../capturas/18-ssh-sin-clave-a-los-nodos.png" alt="SSH sin contraseña">
+  <figcaption>El archivo <code>clusterhosts</code> con los tres equipos y el acceso por SSH sin contraseña: cada nodo responde con su nombre (<code>node4</code>, <code>node6</code>), su fecha y su tiempo encendido.</figcaption>
+</figure>
+
+<p>El comando de monitoreo del clúster es <code>lamnodes</code>, de LAM/MPI. Antes hay que formar el «universo» de LAM con <code>lamboot</code>, que entra por SSH a cada equipo de la lista y arranca ahí su demonio:</p>
+<figure>
+  <img class="rec" style="aspect-ratio:1280/385" src="../capturas/19-lamboot-y-lamnodes-nodos-activos.png" alt="lamboot y lamnodes">
+  <figcaption><code>lamboot -v clusterhosts</code> arranca LAM en los tres equipos (n0, n1 y n2) y <code>lamnodes</code> lista los nodos activos: <code>master</code> (origen), <code>node4</code> y <code>node6</code>, cada uno con 1 procesador disponible para MPI.</figcaption>
+</figure>
+
+<p>ABC incluye además el monitor gráfico Ganglia, que se abre con el acceso «Cluster Monitor» del escritorio (<code>http://127.0.0.1/ganglia/</code>) y muestra lo mismo desde el navegador del maestro:</p>
+<figure>
+  <img src="../capturas/21-ganglia-cluster-monitor-3-hosts-up.png" style="width:88%" alt="Ganglia">
+  <figcaption>Ganglia en el maestro: 3 equipos activos (<i>Hosts up: 3</i>, <i>Hosts down: 0</i>) y 4 procesadores en total (2 del maestro y 1 de cada nodo).</figcaption>
+</figure>
+
+<!-- ============================== 4. MPI ============================== -->
+<h1>4. Prueba de cómputo paralelo con MPI</h1>
+
+<h2>4.1 Programa: cálculo de π por integración numérica</h2>
+<p>El programa aproxima π integrando 4/(1+x²) entre 0 y 1 con la regla del punto medio. El intervalo se divide en <i>n</i> partes y el trabajo se reparte así: con <i>p</i> procesos, el proceso <i>r</i> calcula los intervalos <i>r</i>, <i>r+p</i>, <i>r+2p</i>… El proceso 0 lee <i>n</i> y lo envía a todos con <code>MPI_Bcast</code>; cada proceso calcula su suma parcial, y <code>MPI_Reduce</code> las suma en el proceso 0, que imprime el resultado. Para que se vea dónde corrió cada proceso, cada uno imprime el nombre de su equipo (<code>MPI_Get_processor_name</code>) y su IP en la red del clúster. Imprime también la IP porque, cuando escribimos el programa, los dos nodos todavía tenían el mismo nombre; por eso lo dice el comentario del código (bitácora, incidencia 5).</p>
+
+<h3>Código fuente: <code>pi_mpi.c</code></h3>
+<pre><!--incluir ../mpi/pi_mpi.c--></pre>
+
+<h2>4.2 Compilación y ejecución</h2>
+<p>En ABC, <code>mpicc</code> y <code>mpirun</code> son los de LAM/MPI 7.1.2. El programa se compila una sola vez en el maestro: como <code>/home/master</code> está compartida por NFS, los nodos ven el mismo ejecutable. Con el universo de LAM ya formado (sección 3.5), los comandos fueron:</p>
+<pre class="corto">master@master:~$ mpicc pi_mpi.c -o pi_mpi                # compilar
+master@master:~$ mpirun -np 1 ./pi_mpi 60000000          # referencia: 1 proceso, solo en el maestro
+master@master:~$ mpirun -np 3 ./pi_mpi 60000000          # 3 procesos: uno en cada equipo del clúster</pre>
+
+<figure>
+  <img class="rec" style="aspect-ratio:1280/440" src="../capturas/20-mpicc-y-mpirun-pi-en-3-nodos.png" alt="mpicc y mpirun">
+  <figcaption>Compilación con <code>mpicc</code> y ejecución con <code>mpirun</code>. Con <code>-np 3</code> responde cada equipo: el proceso 0 en <code>master</code> (192.168.0.1), el 1 en <code>node4</code> (192.168.0.4) y el 2 en <code>node6</code> (192.168.0.6).</figcaption>
+</figure>
+
+<h2>4.3 Resultados</h2>
+<table>
+  <tr><th>Procesos</th><th>Dónde corrieron</th><th class="c">Tiempo total</th><th class="c">Aceleración</th><th class="c">Eficiencia</th><th>π calculado</th><th class="c">Error</th></tr>
+  <tr><td class="c">1</td><td>master</td><td class="c">19.88 s</td><td class="c">1.00</td><td class="c">100 %</td><td>3.141592653590227</td><td class="c">4.3 × 10⁻¹³</td></tr>
+  <tr><td class="c">3</td><td>master, node4 y node6</td><td class="c">7.37 s</td><td class="c">2.70</td><td class="c">90 %</td><td>3.141592653589617</td><td class="c">1.8 × 10⁻¹³</td></tr>
+</table>
+<table>
+  <tr><th>Proceso (con <code>-np 3</code>)</th><th>Equipo</th><th>IP</th><th>Suma parcial</th><th class="c">Tiempo</th></tr>
+  <tr><td>0 de 3</td><td>master</td><td>192.168.0.1</td><td>1.047197562308</td><td class="c">7.37 s</td></tr>
+  <tr><td>1 de 3</td><td>node4</td><td>192.168.0.4</td><td>1.047197551197</td><td class="c">7.25 s</td></tr>
+  <tr><td>2 de 3</td><td>node6</td><td>192.168.0.6</td><td>1.047197540085</td><td class="c">7.21 s</td></tr>
+</table>
+<ul>
+  <li><b>El trabajo sí se repartió.</b> Cada equipo calculó un tercio de los 60 millones de intervalos y las tres sumas parciales dan 3.141592653590, el valor de π.</li>
+  <li><b>Aceleración de 2.70 con 3 procesos</b> (19.88 s ÷ 7.37 s), es decir, una eficiencia de 90 %. No llega a 3 porque hay un costo fijo de arrancar los procesos en los nodos y de reunir los resultados por la red, y porque las tres máquinas son emuladas en el mismo host y compiten por sus núcleos.</li>
+  <li><b>El resultado cambia en los últimos dígitos</b> entre 1 y 3 procesos porque, al repartir la suma, cambia el orden en que se suman los números de punto flotante. En los dos casos el error es menor que 10⁻¹².</li>
+</ul>
+
+<!-- ============================== 5. BITÁCORA ============================== -->
+<h1>5. Bitácora de resolución de problemas</h1>
+<p>Estas son las incidencias que tuvimos durante la práctica, en el orden en que aparecieron.</p>
+<table class="larga">
+  <tr><th style="width:3%">#</th><th style="width:25%">Incidencia</th><th style="width:36%">Causa</th><th>Solución</th></tr>
+  <tr><td>1</td><td><b>No se pueden usar VirtualBox ni VMware en el equipo anfitrión.</b></td><td>La Mac tiene procesador Apple M2 (ARM). En Apple Silicon, VMware Fusion y VirtualBox solo ejecutan sistemas ARM, y ABC GNU/Linux es x86 de 32 bits.</td><td>Usar QEMU (<code>qemu-system-i386</code>), que emula el procesador x86 por software. El enunciado permite KVM/QEMU.</td></tr>
+  <tr><td>2</td><td><b>La ISO oficial de ABC no arranca.</b></td><td>El archivo <code>ABCGNULinux_beta.iso</code> del sitio de la universidad (ehu.eus) llega incompleto: la imagen declara 1687 MB y el servidor solo entrega 1638 MB. Falta el final, donde están el kernel y el initrd.</td><td>Descargar <code>ABC_GNULinux_1.0rev2_x86.iso</code> desde SourceForge y comprobar su MD5 (<code>8372589d7a54a602094255862b60aa1e</code>) antes de usarla.</td></tr>
+  <tr><td>3</td><td><b>La red sugerida en el enunciado no coincide con la que ABC espera.</b></td><td>ABC configura siempre la primera tarjeta (<code>eth0</code>) para el clúster, con 192.168.0.1 y su DHCP, y la segunda (<code>eth1</code>) para Internet. Con el orden del enunciado (NAT primero), el DHCP del maestro habría quedado del lado de Internet.</td><td>Poner la red interna en el Adaptador 1 y el NAT en el Adaptador 2, y conservar la red 192.168.0.0/24 de ABC en lugar de 192.168.100.0/24.</td></tr>
+  <tr><td>4</td><td><b>Open MPI falla al lanzar procesos en los nodos:</b> <code>orted: Error: unknown option "--daemonize"</code>.</td><td>El maestro trae Open MPI 1.3 y la imagen de los nodos trae la 1.2.7. El demonio de los nodos no entiende las opciones que le manda el maestro.</td><td>Usar LAM/MPI 7.1.2, que es la misma versión en el maestro y en los nodos y es además el <code>mpicc</code>/<code>mpirun</code> por defecto de ABC.</td></tr>
+  <tr><td>5</td><td><b><code>mpirun</code> se queda colgado con 3 procesos.</b></td><td>Los nodos comparten un solo sistema por NFS, así que todos se llamaban <code>node</code> y compartían <code>/tmp</code>. LAM guarda su sesión en <code>/tmp/lam-master@&lt;nombre&gt;</code>: los dos nodos usaban la misma carpeta y uno le borraba la sesión al otro.</td><td>Darle a cada nodo un nombre propio al arrancar, con el último número de su IP, en <code>/node/nfs/node/etc/rc.local</code>:<br><code>hostname node$(ifconfig eth0 | sed -n 's/.*inet addr:192\.168\.0\.\([0-9]*\).*/\1/p')</code><br>Así quedaron <code>node4</code> y <code>node6</code>.</td></tr>
+  <tr><td>6</td><td><b><code>lamboot</code>, <code>lamnodes</code> y <code>mpirun</code> tardan más de un minuto.</b></td><td>ABC trae configurados servidores DNS de un proveedor de España que desde aquí no responden. Cada vez que un programa buscaba el nombre de un nodo esperaba 23 s.</td><td>Escribir los nombres de los equipos (<code>192.168.0.1 master</code>, <code>192.168.0.N nodeN</code>) en <code>/etc/hosts</code> del maestro y de la imagen de los nodos. <code>lamboot</code> bajó de unos 100 s a unos 3 s.</td></tr>
+  <tr><td>7</td><td><b>El maestro corre hasta 5 veces más lento a ratos.</b> En una primera medición su proceso tardó 12.66 s.</td><td>macOS le baja la prioridad a las aplicaciones cuya ventana queda tapada (App Nap), y la ventana de QEMU del maestro estaba detrás de otras.</td><td>Desactivar App Nap para QEMU: <code>defaults write qemu-system-i386 NSAppSleepDisabled -bool YES</code>, y repetir la medición.</td></tr>
+  <tr><td>8</td><td><b>Los nodos tienen una hora distinta a la del maestro.</b></td><td>La imagen de los nodos viene con la zona horaria de España (Europe/Madrid) y lee el reloj de la máquina como UTC.</td><td>Poner el reloj de las VM en UTC (<code>-rtc base=utc</code>) y copiar la zona horaria del maestro (America/Mexico_City) a la imagen de los nodos.</td></tr>
+</table>
+
+<!-- ============================== 6. CONCLUSIÓN ============================== -->
+<h1>6. Conclusión del equipo</h1>
+<p class="redacto">Redactada por {{INTEGRANTE_1}} a nombre del equipo.</p>
+<p>Lo que más nos dejó la práctica es ver que un clúster Beowulf no es un programa que se instala, sino una cadena de servicios de red que dependen uno del otro: sin DHCP el nodo no tiene dirección, sin TFTP no tiene kernel, sin NFS no tiene sistema de archivos, sin SSH el maestro no puede lanzar nada en él, y sin una biblioteca MPI compatible los procesos no se entienden. Cuando un eslabón falla, el síntoma aparece varios pasos después. El <code>mpirun</code> colgado, por ejemplo, no era un problema de MPI: los dos nodos compartían el mismo sistema por NFS y por eso tenían el mismo nombre y la misma carpeta temporal.</p>
+<p>También comprobamos en la práctica la diferencia entre multiprocesador y multicomputador que estudiamos en este tema, y vimos funcionando lo que en nuestra investigación documental sobre arquitecturas de clústeres solo habíamos descrito. Aquí cada nodo tiene su propia memoria y lo único que comparten es la red, así que todo se coordina con paso de mensajes: <code>MPI_Bcast</code> para repartir el dato y <code>MPI_Reduce</code> para juntar los resultados. Con tres procesos el cálculo de π fue 2.7 veces más rápido, no 3, porque una parte del tiempo se va en arrancar los procesos y en comunicarse, y en nuestro caso también porque las tres máquinas emuladas compiten por el mismo procesador físico. Aun así la eficiencia fue de 90 %, porque este problema casi no necesita comunicación entre procesos; en uno que intercambie muchos datos, la red pesaría bastante más.</p>
+<p>Por último, hacer la práctica en una Mac con procesador ARM nos obligó a entender la diferencia entre virtualizar y emular: como ABC es x86 de 32 bits, QEMU tuvo que traducir cada instrucción, y eso explica que todo fuera más lento que en un equipo x86. Si tuviéramos que montar un clúster para trabajo real usaríamos una distribución actual, porque ABC es de 2009, ya no se actualiza y trae versiones de MPI que no son compatibles entre el maestro y los nodos. Como herramienta para aprender nos pareció muy buena, justamente porque deja ver cada pieza del clúster funcionando.</p>
+
+<h1 style="margin-top:14px">Referencias</h1>
+<ol style="font-size:9pt; line-height:1.3">
+  <li>Instituto Tecnológico de Colima, Departamento de Sistemas y Computación (2026). <i>Actividad 4.3. Práctica de Laboratorio: Despliegue de un Clúster Virtualizado con ABC GNU/Linux</i> [enunciado de la práctica, Moodle].</li>
+  <li>Castaños Chavarri, I. <i>ABC GNU/Linux (Automated Beowulf Cluster) 1.0rev2</i> y <i>Guía rápida</i>. Departamento de Ingeniería de Sistemas y Automática, Universidad del País Vasco (UPV/EHU). https://sourceforge.net/projects/abcgnulinux/</li>
+  <li>QEMU Project. <i>QEMU System Emulation User's Guide: Invocation (network options)</i>. https://www.qemu.org/docs/master/system/invocation.html</li>
+  <li>The LAM/MPI Team, Indiana University. <i>LAM/MPI User's Guide</i>, versión 7.1.2.</li>
+  <li>Message Passing Interface Forum. <i>MPI: A Message-Passing Interface Standard</i>. https://www.mpi-forum.org/docs/</li>
+</ol>
+
+</body>
+</html>

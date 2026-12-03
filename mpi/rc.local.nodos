@@ -1,0 +1,11 @@
+#!/bin/sh -e
+#
+# rc.local de los nodos de computo (vive en /node/nfs/node/etc/rc.local del maestro).
+#
+# Todos los nodos comparten este mismo sistema por NFS y arrancaban con el mismo
+# hostname ("node"). LAM/MPI guarda su sesion en /tmp/lam-<usuario>@<hostname> y,
+# como /tmp tambien es compartido, un nodo le borraba la sesion al otro y mpirun
+# se quedaba colgado. Cada nodo toma un nombre propio con el ultimo octeto de su IP.
+/bin/hostname node$(/sbin/ifconfig eth0 | sed -n 's/.*inet addr:192\.168\.0\.\([0-9]*\).*/\1/p')
+
+exit 0

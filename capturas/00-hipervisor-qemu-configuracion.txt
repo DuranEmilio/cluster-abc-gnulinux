@@ -1,0 +1,80 @@
+CONFIGURACION DEL HIPERVISOR (QEMU) - generado 01/12/2026 19:21
+
+Host: Apple M2, 8 nucleos, 8 GB RAM, macOS 26.5 (arm64)
+Hipervisor: QEMU emulator version 11.1.3, emulacion x86 de 32 bits por software (TCG), sin KVM
+
+=================== VM: master ===================
+/opt/homebrew/bin/qemu-system-i386
+    -M pc
+    -accel tcg
+    -rtc base=utc
+    -vga std
+    -usb
+    -device usb-tablet
+    -name ABC master
+    -m 2048
+    -smp 2
+    -boot c
+    -drive file=vm/master.qcow2,if=ide,media=disk
+    -netdev hubport,id=lan,hubid=0
+    -device e1000,netdev=lan,mac=52:54:00:ab:c0:01
+    -netdev socket,id=s1,listen=127.0.0.1:10001
+    -netdev hubport,id=hp1,hubid=0,netdev=s1
+    -netdev socket,id=s2,listen=127.0.0.1:10002
+    -netdev hubport,id=hp2,hubid=0,netdev=s2
+    -netdev user,id=wan,hostfwd=tcp:127.0.0.1:2222-:22
+    -device e1000,netdev=wan,mac=52:54:00:ab:c0:02
+    -monitor unix:run/master.mon,server,nowait
+    -qmp unix:run/master.qmp,server,nowait
+--- (monitor) info network
+hub 0
+ \ hp2: s2: index=0,type=socket,socket: connection from 127.0.0.1:53905
+ \ hp1: s1: index=0,type=socket,socket: connection from 127.0.0.1:53901
+ \ lan: e1000.0: index=0,type=nic,model=e1000,macaddr=52:54:00:ab:c0:01
+e1000.1: index=0,type=nic,model=e1000,macaddr=52:54:00:ab:c0:02
+ \ wan: index=0,type=user,net=10.0.2.0,restrict=off
+--- (monitor) info cpus
+* CPU #0: model=qemu32
+  CPU #1: model=qemu32
+
+=================== VM: nodo1 ===================
+/opt/homebrew/bin/qemu-system-i386
+    -M pc
+    -accel tcg
+    -rtc base=utc
+    -vga std
+    -usb
+    -device usb-tablet
+    -name ABC nodo1
+    -m 1024
+    -boot n
+    -netdev socket,id=lan,connect=127.0.0.1:10001
+    -device e1000,netdev=lan,mac=52:54:00:ab:c0:11
+    -monitor unix:run/nodo1.mon,server,nowait
+    -qmp unix:run/nodo1.qmp,server,nowait
+--- (monitor) info network
+e1000.0: index=0,type=nic,model=e1000,macaddr=52:54:00:ab:c0:11
+ \ lan: index=0,type=socket,socket: connect to 127.0.0.1:10001
+--- (monitor) info cpus
+* CPU #0: model=qemu32
+
+=================== VM: nodo2 ===================
+/opt/homebrew/bin/qemu-system-i386
+    -M pc
+    -accel tcg
+    -rtc base=utc
+    -vga std
+    -usb
+    -device usb-tablet
+    -name ABC nodo2
+    -m 1024
+    -boot n
+    -netdev socket,id=lan,connect=127.0.0.1:10002
+    -device e1000,netdev=lan,mac=52:54:00:ab:c0:12
+    -monitor unix:run/nodo2.mon,server,nowait
+    -qmp unix:run/nodo2.qmp,server,nowait
+--- (monitor) info network
+e1000.0: index=0,type=nic,model=e1000,macaddr=52:54:00:ab:c0:12
+ \ lan: index=0,type=socket,socket: connect to 127.0.0.1:10002
+--- (monitor) info cpus
+* CPU #0: model=qemu32
